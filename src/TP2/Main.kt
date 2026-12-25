@@ -1,35 +1,58 @@
 package TP2
 
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) return p
+    }
+    return null
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+    if (equipe.any { it.id == p.id }) return "Doublon"
+    if (equipe.size >= 3) return "Equipe complete"
+    equipe.add(p.recruter())
+    return "Ajoute"
 }
 
 fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
+    return equipe.sumBy { it.stats.pv }
 }
 
 fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
+    return source.filter { it.type() == type }
 }
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return false
+    equipe.removeAt(index)
+    return true
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    val totalAtq = equipe.sumBy { it.stats.attaque }
+    val totalDef = equipe.sumBy { it.stats.defense }
+    val typesDistincts = equipe.map { it.type() }.toSet().size
+    return intArrayOf(totalAtq, totalDef, typesDistincts)
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    val p = equipe.firstOrNull { it.id == id } ?: return false
+    p.stats.pv += 10
+    return true
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return "Absent"
+
+    val membre = equipe[index]
+    val evolution = membre.evoluer(source) ?: return "Evolution indisponible"
+
+    if (equipe.any { it.id == evolution.id }) return "Doublon"
+
+    equipe[index] = evolution
+    return "Evolution : ${evolution.nom}"
 }
 
 fun afficher(p: Pokemon) {
@@ -39,7 +62,7 @@ fun afficher(p: Pokemon) {
 fun main() {
     val source = catalogue()
     val equipe = mutableListOf<Pokemon>()
-    while (true) {
+    loop@ while (true) {
         println("1. Catalogue   2. Chercher   3. Ajouter   4. Equipe")
         println("5. Filtrer     6. Retirer    7. Bilan     8. Renforcer   9. Evoluer   0. Quitter")
         print("Choix : ")
@@ -49,7 +72,7 @@ fun main() {
             "2", "3" -> {
                 print("ID : ")
                 val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
+                if (id == null) { println("Saisie invalide"); continue@loop }
                 val p = chercher(source, id)
                 if (p == null) println("Introuvable")
                 else if (choix == "2") afficher(p)
@@ -63,7 +86,7 @@ fun main() {
                 print("Type : ")
                 val saisie = readLine()?.trim().orEmpty()
                 val type = Type.values().firstOrNull { it.name.equals(saisie, true) }
-                if (type == null) { println("Type inconnu"); continue }
+                if (type == null) { println("Type inconnu"); continue@loop }
                 val resultat = filtrer(source, type)
                 if (resultat.isEmpty()) println("Aucun resultat")
                 else resultat.forEach { afficher(it) }
@@ -71,17 +94,18 @@ fun main() {
             "6", "8" -> {
                 print("ID : ")
                 val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
+                if (id == null) { println("Saisie invalide"); continue@loop }
                 if (choix == "6") println(if (retirer(equipe, id)) "Retire" else "Absent")
                 else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
             }
             "7" -> {
-                TODO()
+                val res = bilan(equipe)
+                println("Total ATQ : ${res[0]} | Total DEF : ${res[1]} | Types distincts : ${res[2]}")
             }
             "9" -> {
                 print("ID : ")
                 val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
+                if (id == null) { println("Saisie invalide"); continue@loop }
                 println(faireEvoluer(equipe, id, source))
             }
             else -> println("Choix invalide")
